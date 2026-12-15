@@ -12,6 +12,7 @@ export function freshSave() {
     dailyBest: {},      // date stamp -> seconds
     totalFound: 0,
     moversCaught: 0,
+    achievements: {},   // achievement id -> true once unlocked
     muted: false,
   };
 }

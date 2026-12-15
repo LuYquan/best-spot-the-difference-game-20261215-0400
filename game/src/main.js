@@ -8,6 +8,7 @@ import { generateScene, differenceAnchor, mulberry32 } from "./generator.js";
 import { BlinkClock, relocateMover, stagedGhost } from "./blink.js";
 import { loadSave, storeSave, recordClear, totalStars, clearedCount } from "./save.js";
 import { collectMover, albumCount, stagedAlbum } from "./album.js";
+import { evaluateAchievements, achievementState, stagedAchievements } from "./achievements.js";
 import { variantName } from "./objects.js";
 import { BlinkAudio } from "./audio.js";
 import { Input, panelAt } from "./input.js";
@@ -175,6 +176,7 @@ function resolveClick(point) {
     if (diff.mover) {
       gained += 250;
       const isNew = collectMover(save, anchor.kind, anchor.colorway);
+      evaluateAchievements(save, { bestCombo: game.bestCombo });
       game.albumNew = variantName(anchor.kind, anchor.colorway, anchor.pattern);
       showBanner("MOVER CAUGHT!", `${game.albumNew} ${isNew ? "added to your album" : "caught again"} · +250`, "#2ee66b");
       audio.moverCaught();
@@ -248,7 +250,14 @@ function finishScene() {
     if (!prev || game.elapsed < prev) save.dailyBest[game.spec.dailyStamp] = game.elapsed;
     storeSave(save);
   }
+  const newAchievements = evaluateAchievements(save, {
+    bestCombo: game.bestCombo, cleared: true, misses: game.misses, seconds: game.elapsed,
+  });
+  storeSave(save);
   game.result = {
+    achievements: achievementState(save), newAchievements,
+    moversCaught: save.moversCaught, totalStars: totalStars(save),
+    campaignCleared: clearedCount(save),
     grade: gradeFor({ seconds: game.elapsed, misses: game.misses, bestCombo: game.bestCombo, differences: total }),
     stars,
     seconds: game.elapsed,
@@ -270,7 +279,12 @@ function finishScene() {
 function finishTimed() {
   audio.clear();
   if (game.score > save.timedBest) { save.timedBest = game.score; storeSave(save); }
+  const newAchievements = evaluateAchievements(save, { bestCombo: game.bestCombo });
+  storeSave(save);
   game.result = {
+    achievements: achievementState(save), newAchievements,
+    moversCaught: save.moversCaught, totalStars: totalStars(save),
+    campaignCleared: clearedCount(save),
     grade: game.chain >= 4 ? "S" : game.chain >= 3 ? "A" : game.chain >= 2 ? "B" : "C",
     stars: Math.min(3, game.chain),
     seconds: 90,
@@ -504,6 +518,8 @@ function stageShot(name) {
   } else if (name === "results") {
     game.mode = "campaign";
     game.result = {
+      achievements: stagedAchievements(7), newAchievements: ["Mover Hunter"],
+      moversCaught: 63, totalStars: 118, campaignCleared: 47,
       grade: "S", stars: 3, seconds: 54.2, bestSeconds: 63.7,
       combo: 7, misses: 1, hintsUsed: 0, found: 7, total: 7,
       findTimes: [9.8, 7.4, 11.2, 4.6, 8.9, 6.1, 6.2],

@@ -118,7 +118,7 @@ export function drawBottomStrip(ctx, state) {
   ctx.fillStyle = "#12152e"; ctx.fillRect(0, VIEW.h - 36, VIEW.w, 36);
   ctx.fillStyle = "#ffd166"; ctx.fillRect(0, VIEW.h - 39, VIEW.w, 3);
   drawStarShape(ctx, 30, VIEW.h - 18, 11, "#ffd166");
-  text(ctx, "120 LEVELS · 12 PLACES · 336 OBJECT VARIANTS", 50, VIEW.h - 17, 17.5, "#ffffff", "left", 800);
+  text(ctx, "120 LEVELS · 12 PLACES · 5 KINDS · 4 MODES · 336-MOVER ALBUM", 50, VIEW.h - 17, 16.5, "#ffffff", "left", 800);
   text(ctx, state.controlsLabel || "click a difference · H hint · P pause", 806, VIEW.h - 17, 15.5, "#a9baff", "center", 600);
   pill(ctx, VIEW.w - 196, VIEW.h - 31, 182, 27, "#232a52", "rgba(255,255,255,0.3)");
   text(ctx, state.modeLabel, VIEW.w - 105, VIEW.h - 17, 15.5, "#ffd166", "center", 800);

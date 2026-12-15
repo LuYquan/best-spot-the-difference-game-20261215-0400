@@ -36,9 +36,9 @@ export function drawMenu(ctx, save, cleared, stars, albumGot, time) {
   text(ctx, "Two pictures. One difference moves at every blink — grab the mover before it slips.",
     VIEW.w / 2, 322, 21, "#e8ecff", "center", 600);
 
-  pill(ctx, VIEW.w / 2 - 390, 348, 780, 44, "rgba(18,21,46,0.88)", "#ffd166");
-  text(ctx, `120 LEVELS · 12 PLACES · 336 OBJECT VARIANTS · ${cleared}/120 CLEARED · ★ ${stars}`,
-    VIEW.w / 2, 371, 18.5, "#ffffff", "center", 800);
+  pill(ctx, VIEW.w / 2 - 470, 348, 940, 44, "rgba(18,21,46,0.88)", "#ffd166");
+  text(ctx, `120 LEVELS · 12 PLACES · 5 KINDS · 4 MODES · 12 ACHIEVEMENTS · ${cleared}/120 CLEARED · ★ ${stars}`,
+    VIEW.w / 2, 371, 17, "#ffffff", "center", 800);
 
   const accents = ["#2ee66b", "#ff4757", "#4cc9f0", "#cdb4ea"];
   menuButtons().forEach((button, i) => {
@@ -133,11 +133,11 @@ export function resultsButton() {
 function detailRow(ctx, x, y, w, label, value, delta, accent) {
   ctx.beginPath(); ctx.arc(x + 9, y, 7, 0, Math.PI * 2);
   ctx.fillStyle = accent; ctx.fill();
-  text(ctx, label, x + 28, y, 19, "#5c5c6e", "left", 600);
-  text(ctx, value, x + w - 118, y, 21, "#171717", "right", 800);
+  text(ctx, label, x + 28, y, 19, "#a9baff", "left", 600);
+  text(ctx, value, x + w - 118, y, 21, "#ffffff", "right", 800);
   if (delta) {
-    pill(ctx, x + w - 104, y - 14, 104, 28, delta.startsWith("−") || delta.startsWith("-") ? "#e6f7ec" : "#fdeaea");
-    text(ctx, delta, x + w - 52, y + 1, 15.5, delta.startsWith("−") || delta.startsWith("-") ? "#0a7a3d" : "#c92a2a", "center", 800);
+    pill(ctx, x + w - 104, y - 14, 104, 28, delta.startsWith("−") || delta.startsWith("-") ? "#0d3d24" : "#4a1620");
+    text(ctx, delta, x + w - 52, y + 1, 15.5, delta.startsWith("−") || delta.startsWith("-") ? "#2ee66b" : "#ff8fa3", "center", 800);
   }
 }
 
@@ -156,69 +156,96 @@ export function drawResults(ctx, result, album) {
     ctx.fillStyle = confetti[i % confetti.length]; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
   }
 
-  // left: the data card, one conclusion, one main color, grey companions
+  // left: the data card, dark navy so every number and badge reads dense
   const card = { x: 36, y: 28, w: 700, h: 664 };
   roundedRect(ctx, card.x, card.y, card.w, card.h, 24);
-  ctx.fillStyle = "#ffffff"; ctx.fill();
+  const cardGrad = ctx.createLinearGradient(card.x, card.y, card.x, card.y + card.h);
+  cardGrad.addColorStop(0, "#232a52"); cardGrad.addColorStop(1, "#171b38");
+  ctx.fillStyle = cardGrad; ctx.fill();
+  ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 3; ctx.stroke();
   ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
   ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
 
   roundedRect(ctx, card.x + 28, card.y + 24, 52, 52, 14);
   ctx.fillStyle = "#097df6"; ctx.fill();
   drawEyeIcon(ctx, card.x + 54, card.y + 50, 19, 1);
-  text(ctx, `Scene cleared — ${result.placeName}`, card.x + 96, card.y + 42, 27, "#171717", "left", 800);
+  text(ctx, `Scene cleared — ${result.placeName}`, card.x + 96, card.y + 42, 27, "#ffffff", "left", 800);
   text(ctx, `${result.levelLabel} · every difference found before the room slipped away`,
-    card.x + 96, card.y + 68, 16.5, "#5c5c6e", "left", 600);
+    card.x + 96, card.y + 68, 16.5, "#a9baff", "left", 600);
 
   // grade, the one huge number, with its delta pill
-  text(ctx, "GRADE", card.x + 40, card.y + 118, 16, "#8a8a98", "left", 800);
-  text(ctx, result.grade, card.x + 118, card.y + 196, 150, "#097df6", "center", 800);
+  text(ctx, "GRADE", card.x + 40, card.y + 118, 16, "#a9baff", "left", 800);
+  text(ctx, result.grade, card.x + 118, card.y + 196, 150, "#4cc9f0", "center", 800);
   for (let i = 0; i < 3; i++) {
-    drawStarShape(ctx, card.x + 52 + i * 62, card.y + 278, 24, i < result.stars ? "#ffb703" : "#e4e4ea");
+    drawStarShape(ctx, card.x + 52 + i * 62, card.y + 278, 24, i < result.stars ? "#ffb703" : "#3a4070");
   }
   const deltaSeconds = result.bestSeconds - result.seconds;
-  pill(ctx, card.x + 216, card.y + 128, 250, 40, deltaSeconds >= 0 ? "#e6f7ec" : "#fdeaea");
+  pill(ctx, card.x + 216, card.y + 128, 250, 40, deltaSeconds >= 0 ? "#0d3d24" : "#4a1620");
   text(ctx, deltaSeconds >= 0 ? `▲ ${Math.abs(deltaSeconds).toFixed(1)}s faster than best` : `▼ ${Math.abs(deltaSeconds).toFixed(1)}s vs best`,
-    card.x + 341, card.y + 149, 18, deltaSeconds >= 0 ? "#0a7a3d" : "#c92a2a", "center", 800);
-  text(ctx, `${result.found}/${result.total} differences`, card.x + 216, card.y + 198, 30, "#171717", "left", 800);
-  text(ctx, `score ${result.score.toLocaleString("en-US")} · best combo ×${result.combo}`,
-    card.x + 216, card.y + 232, 19, "#5c5c6e", "left", 600);
+    card.x + 341, card.y + 149, 18, deltaSeconds >= 0 ? "#2ee66b" : "#ff8fa3", "center", 800);
+  text(ctx, `${result.found}/${result.total} differences`, card.x + 216, card.y + 198, 30, "#ffffff", "left", 800);
+  text(ctx, `score ${result.score.toLocaleString("en-US")} · best combo ×${result.combo} · movers caught ${result.moversCaught ?? 0}`,
+    card.x + 216, card.y + 232, 19, "#a9baff", "left", 600);
   if (result.albumNew) {
-    pill(ctx, card.x + 232, card.y + 252, 330, 36, "#fff3d6", "#ffb703");
-    text(ctx, `★ NEW MOVER IN ALBUM: ${result.albumNew}`, card.x + 397, card.y + 271, 16.5, "#7a5200", "center", 800);
+    pill(ctx, card.x + 216, card.y + 252, 452, 36, "#3d2f05", "#ffb703");
+    const achNote = result.newAchievements?.length ? ` · ${result.newAchievements[0]} unlocked!` : "";
+    text(ctx, `★ NEW MOVER: ${result.albumNew}${achNote}`, card.x + 442, card.y + 271, 16.5, "#ffd166", "center", 800);
   }
 
-  // per-find time bars: fastest highlighted, the rest grey
-  const chart = { x: card.x + 40, y: card.y + 326, w: card.w - 80, h: 92 };
-  text(ctx, "SECONDS PER FIND", chart.x, chart.y - 14, 15, "#8a8a98", "left", 800);
+  // per-find time bars: every bar colored and labeled, fastest ringed
+  const chart = { x: card.x + 40, y: card.y + 330, w: card.w - 80, h: 60 };
+  text(ctx, "SECONDS PER FIND", chart.x, chart.y - 14, 15, "#a9baff", "left", 800);
   const times = result.findTimes.length ? result.findTimes : [8, 6, 11, 5, 9, 7, 12];
   const maxT = Math.max(...times) * 1.15;
   const bestIdx = times.indexOf(Math.min(...times));
   const bw = chart.w / times.length;
+  const barColors = ["#ff5d8f", "#ffd166", "#2ee66b", "#4cc9f0", "#cdb4ea", "#ff7b33", "#aef3e6", "#f15bb5"];
   times.forEach((t, i) => {
-    const bh = (t / maxT) * chart.h;
+    const bh = Math.max(14, (t / maxT) * chart.h);
     const bx = chart.x + i * bw + bw * 0.18;
     roundedRect(ctx, bx, chart.y + chart.h - bh, bw * 0.64, bh, 7);
-    ctx.fillStyle = i === bestIdx ? "#097df6" : "#ebebeb";
+    ctx.fillStyle = barColors[i % barColors.length];
     ctx.fill();
     if (i === bestIdx) {
-      pill(ctx, bx + bw * 0.32 - 44, chart.y + chart.h - bh - 38, 88, 30, "#171717");
-      text(ctx, `${t.toFixed(1)}s best`, bx + bw * 0.32, chart.y + chart.h - bh - 22, 15, "#ffffff", "center", 800);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.stroke();
+      pill(ctx, bx + bw * 0.32 - 44, chart.y + chart.h - bh - 36, 88, 28, "#ffffff");
+      text(ctx, `${t.toFixed(1)}s best`, bx + bw * 0.32, chart.y + chart.h - bh - 21, 15, "#171b38", "center", 800);
+    } else {
+      text(ctx, `${t.toFixed(1)}s`, bx + bw * 0.32, chart.y + chart.h - bh - 10, 13.5, "#e8ecff", "center", 700);
     }
-    text(ctx, `${i + 1}`, bx + bw * 0.32, chart.y + chart.h + 16, 14, "#8a8a98", "center", 700);
+    text(ctx, `${i + 1}`, bx + bw * 0.32, chart.y + chart.h + 16, 14, "#a9baff", "center", 700);
   });
 
   // detail rows with numbers and deltas
-  const rowsY = chart.y + chart.h + 48;
+  const rowsY = chart.y + chart.h + 40;
   detailRow(ctx, card.x + 40, rowsY, card.w - 80, "Clear time", `${result.seconds.toFixed(1)}s`,
-    deltaSeconds >= 0 ? `−${Math.abs(deltaSeconds).toFixed(1)}s` : `+${Math.abs(deltaSeconds).toFixed(1)}s`, "#097df6");
-  detailRow(ctx, card.x + 40, rowsY + 38, card.w - 80, "Best combo", `×${result.combo}`, null, "#ff7b33");
-  detailRow(ctx, card.x + 40, rowsY + 76, card.w - 80, "Misses (−5s each)", `${result.misses}`, null, "#ff4757");
+    deltaSeconds >= 0 ? `−${Math.abs(deltaSeconds).toFixed(1)}s` : `+${Math.abs(deltaSeconds).toFixed(1)}s`, "#4cc9f0");
+  detailRow(ctx, card.x + 40, rowsY + 30, card.w - 80, "Best combo · hints used", `×${result.combo} · ${result.hintsUsed ?? 0}`, null, "#ff7b33");
+  detailRow(ctx, card.x + 40, rowsY + 60, card.w - 80, "Misses (−5s each)", `${result.misses}`, null, "#ff4757");
+
+  // achievements strip: all 12 badges, unlocked in color, locked dimmed
+  const ach = result.achievements || [];
+  const achGot = ach.filter((a) => a.unlocked).length;
+  const stripY = rowsY + 84;
+  text(ctx, `ACHIEVEMENTS ${achGot}/12`, card.x + 40, stripY, 15, "#ffd166", "left", 800);
+  text(ctx, `★ ${result.totalStars ?? 0}/360 stars · ${result.campaignCleared ?? 0}/120 levels cleared`,
+    card.x + card.w - 40, stripY, 15, "#a9baff", "right", 700);
+  const badgeColors = ["#ffd166", "#2ee66b", "#ff5d8f", "#4cc9f0", "#cdb4ea", "#ff7b33"];
+  ach.forEach((a, i) => {
+    const bx = card.x + 40 + i * ((card.w - 80) / 12) + (card.w - 80) / 24;
+    ctx.beginPath(); ctx.arc(bx, stripY + 28, 17, 0, Math.PI * 2);
+    ctx.fillStyle = a.unlocked ? badgeColors[i % badgeColors.length] : "#2a3058";
+    ctx.fill();
+    ctx.strokeStyle = a.unlocked ? "#ffffff" : "rgba(255,255,255,0.35)";
+    ctx.lineWidth = a.unlocked ? 2.5 : 1.5; ctx.stroke();
+    text(ctx, a.glyph, bx, stripY + 29, 16, a.unlocked ? "#171b38" : "#6b74a8", "center", 800);
+    text(ctx, a.short, bx, stripY + 58, 10.5, a.unlocked ? "#e8ecff" : "#6b74a8", "center", 700);
+  });
 
   const button = resultsButton();
   roundedRect(ctx, button.x, button.y, button.w, button.h, 16);
-  ctx.fillStyle = "#171717"; ctx.fill();
-  text(ctx, "NEXT LEVEL  →", button.x + button.w / 2, button.y + button.h / 2 + 1, 24, "#ffffff", "center", 800);
+  ctx.fillStyle = "#2ee66b"; ctx.fill();
+  text(ctx, "NEXT LEVEL  →", button.x + button.w / 2, button.y + button.h / 2 + 1, 24, "#07331a", "center", 800);
 
   // right: mover album wall fills the rest of the frame
   const side = { x: 764, y: 28, w: 480, h: 664 };
@@ -234,7 +261,7 @@ export function drawResults(ctx, result, album) {
   roundedRect(ctx, side.x + 24, side.y + 582, side.w - 48, 58, 14);
   ctx.fillStyle = "#ffffff"; ctx.fill();
   ctx.strokeStyle = "#d8d8e2"; ctx.lineWidth = 1.5; ctx.stroke();
-  text(ctx, `${Math.round((got / ALBUM_TOTAL) * 100)}% of all 336 variants collected`,
+  text(ctx, `${Math.round((got / ALBUM_TOTAL) * 100)}% of the 336-mover album collected`,
     side.x + side.w / 2, side.y + 604, 18, "#171717", "center", 800);
   roundedRect(ctx, side.x + 44, side.y + 620, side.w - 88, 10, 5);
   ctx.fillStyle = "#ebebeb"; ctx.fill();
