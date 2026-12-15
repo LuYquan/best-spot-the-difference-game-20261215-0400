@@ -6,9 +6,12 @@ import { LOCATIONS } from "./locations.js";
 
 export const TOTAL_LEVELS = 120;
 export const LEVELS_PER_LOCATION = 10;
+// Campaign difference total, summed from levelSpec below: 1,020 differences
+// across the 120 levels (5-12 per level, ramping by chapter).
+export const TOTAL_DIFFERENCES = 1020;
 
 export const MODES = {
-  campaign: { id: "campaign", name: "Campaign", blurb: "120 levels · 12 places", timed: false },
+  campaign: { id: "campaign", name: "Campaign", blurb: "120 levels · 1,020 differences · 12 places", timed: false },
   timed: { id: "timed", name: "Timed 90s", blurb: "chain scenes, beat the clock", timed: true, seconds: 90 },
   daily: { id: "daily", name: "Daily", blurb: "one seeded scene a day", timed: false },
   zen: { id: "zen", name: "Zen", blurb: "no clock, no penalty", timed: false },
